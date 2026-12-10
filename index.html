@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f6">
+  <meta name="description" content="Dati per effettuare un contributo volontario all'Associazione Culturale Bangladesh Ummah.">
+  <title>Contributo volontario | Bangladesh Ummah</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17231f;
+      --muted: #68756f;
+      --line: #e4e9e5;
+      --paper: #ffffff;
+      --ground: #f5f7f5;
+      --accent: #245b46;
+      --accent-dark: #194533;
+      --success: #246746;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 32px 18px;
+      display: grid; place-items: center;
+      background: var(--ground); color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    main { width: min(100%, 520px); }
+    .eyebrow {
+      margin: 0 0 12px; color: var(--accent); font-size: 11px;
+      font-weight: 750; letter-spacing: .14em; text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(27px, 6vw, 36px); line-height: 1.12; letter-spacing: -.04em; }
+    .intro { margin: 12px 0 25px; color: var(--muted); line-height: 1.6; font-size: 15px; }
+    .panel {
+      background: var(--paper); border: 1px solid var(--line);
+      border-radius: 18px; padding: 22px;
+      box-shadow: 0 12px 34px rgba(24, 48, 36, .055);
+    }
+    .field { padding: 15px 0; border-bottom: 1px solid var(--line); }
+    .field:first-child { padding-top: 2px; }
+    .field:last-of-type { border-bottom: 0; padding-bottom: 4px; }
+    .label {
+      display: block; margin-bottom: 8px; color: var(--muted);
+      font-size: 11px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase;
+    }
+    .value-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .value { min-width: 0; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; font-weight: 600; }
+    .iban { font-size: clamp(14px, 3.4vw, 17px); letter-spacing: .025em; }
+    button {
+      flex: 0 0 auto; border: 1px solid #dce5df; border-radius: 9px;
+      padding: 9px 12px; background: #fff; color: var(--accent);
+      font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    button:hover { background: #f2f7f3; border-color: #b9cfc1; }
+    button:focus-visible { outline: 3px solid #a9cbb5; outline-offset: 2px; }
+    .actions { display: grid; gap: 10px; margin-top: 21px; }
+    .primary {
+      width: 100%; padding: 14px 16px; border: 0; border-radius: 10px;
+      background: var(--accent); color: white; font-size: 14px;
+    }
+    .primary:hover { background: var(--accent-dark); }
+    .notice { min-height: 20px; margin: 12px 0 0; color: var(--success); font-size: 12px; text-align: center; }
+    footer { margin: 19px 0 0; color: #89948e; font-size: 11px; line-height: 1.5; text-align: center; }
+    @media (max-width: 390px) {
+      .panel { padding: 18px; }
+      .value-row { align-items: flex-start; }
+      button { padding: 8px 9px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Bangladesh Ummah</p>
+    <h1>Contributo volontario</h1>
+    <p class="intro">Grazie per il tuo sostegno. Puoi copiare i dati qui sotto e inserirli nella tua app bancaria per effettuare il bonifico.</p>
+
+    <section class="panel" aria-label="Dati per il bonifico">
+      <div class="field">
+        <span class="label">Beneficiario</span>
+        <div class="value-row">
+          <span class="value" id="beneficiario">ASSOCIAZIONE CULTURALE BANGLADESH UMMAH</span>
+          <button type="button" data-copy="beneficiario" aria-label="Copia beneficiario">Copia</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label">IBAN</span>
+        <div class="value-row">
+          <span class="value iban" id="iban">IT08P0760102400001084832987</span>
+          <button type="button" data-copy="iban" aria-label="Copia IBAN">Copia</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label">Causale</span>
+        <div class="value-row">
+          <span class="value" id="causale">Contributo volontario</span>
+          <button type="button" data-copy="causale" aria-label="Copia causale">Copia</button>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" type="button" id="copy-all">Copia tutti i dati</button>
+      </div>
+      <p class="notice" id="notice" role="status" aria-live="polite"></p>
+    </section>
+
+    <footer>Verifica i dati prima di confermare il bonifico nella tua app bancaria.</footer>
+  </main>
+
+  <script>
+    const notice = document.getElementById('notice');
+    const fields = ['beneficiario', 'iban', 'causale'];
+
+    async function copyText(text, label) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const area = document.createElement('textarea');
+          area.value = text;
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          const ok = document.execCommand('copy');
+          area.remove();
+          if (!ok) throw new Error('Copia non riuscita');
+        }
+        notice.textContent = label + ' copiato.';
+      } catch (error) {
+        notice.textContent = 'Copia non disponibile: seleziona e copia il testo manualmente.';
+      }
+    }
+
+    document.querySelectorAll('[data-copy]').forEach(button => {
+      button.addEventListener('click', () => {
+        const id = button.dataset.copy;
+        copyText(document.getElementById(id).textContent.trim(), id === 'iban' ? 'IBAN' : id === 'causale' ? 'Causale' : 'Beneficiario');
+      });
+    });
+
+    document.getElementById('copy-all').addEventListener('click', () => {
+      const all = [
+        'Beneficiario: ' + document.getElementById('beneficiario').textContent.trim(),
+        'IBAN: ' + document.getElementById('iban').textContent.trim(),
+        'Causale: ' + document.getElementById('causale').textContent.trim()
+      ].join('\n');
+      copyText(all, 'Tutti i dati');
+    });
+  </script>
+</body>
+</html>
